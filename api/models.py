@@ -1,19 +1,20 @@
-from datetime import datetime
+from datetime import date, datetime
 
-from sqlalchemy import Boolean, DateTime, Integer, String, Text
+from sqlalchemy import Boolean, Date, DateTime, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from .database import Base
 
 
-class NoteModel(Base):
-    """Tabla 'notes' de la base de datos: cómo se guarda cada tarea."""
+class TaskModel(Base):
+    """Tabla 'tasks' de la base de datos: cómo se guarda cada tarea."""
 
-    __tablename__ = "notes"
+    __tablename__ = "tasks"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
-    title: Mapped[str] = mapped_column(String(120), nullable=False)
-    content: Mapped[str] = mapped_column(Text, nullable=False, default="")
-    deadline: Mapped[datetime] = mapped_column(DateTime, nullable=False)
-    completed: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
-    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=datetime.now)
+    titulo: Mapped[str] = mapped_column(String(120), nullable=False)
+    contenido: Mapped[str] = mapped_column(Text, nullable=False)
+    deadline: Mapped[date] = mapped_column(Date, nullable=False)
+    completada: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    fecha_creacion: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=datetime.now)
+    

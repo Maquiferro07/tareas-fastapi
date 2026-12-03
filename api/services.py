@@ -1,14 +1,14 @@
-from datetime import datetime, timedelta
+from datetime import date, timedelta
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from .exceptions import InvalidDeadlineError, NoteNotFoundError
+from .exceptions import InvalidDeadlineError, TaskNotFoundError
 from .filters import ContentFilter, ProfanityFilter, WhitespaceFilter
-from .models import NoteModel
+from .models import TaskModel
 
 
-class NoteManager:
+class TaskManager:
     """Lógica de negocio de las tareas: validaciones, limpieza del contenido,
     comprobaciones de fechas y acceso a la base de datos."""
 
@@ -29,17 +29,13 @@ class NoteManager:
             text = content_filter.apply(text)
         return text
 
-    def _validate_deadline(self, deadline: datetime) -> datetime:
-        """Comprueba que la fecha es razonable y la devuelve sin zona horaria."""
-        if deadline.tzinfo is not None:
-            # Si llega con zona horaria, se pasa a la hora local del servidor
-            deadline = deadline.astimezone().replace(tzinfo=None)
-
+    def _validate_deadline(self, deadline: date) -> date:
+        """Comprueba que la fecha de vencimiento es razonable."""
         if deadline.year < self.EARLIEST_YEAR:
             raise InvalidDeadlineError(
                 f"La fecha de vencimiento no puede ser anterior al año {self.EARLIEST_YEAR}"
             )
-        if deadline > datetime.now() + timedelta(days=365 * self.MAX_YEARS_AHEAD):
+        if deadline > date.today() + timedelta(days=365 * self.MAX_YEARS_AHEAD):
             raise InvalidDeadlineError(
                 f"La fecha de vencimiento no puede estar a más de {self.MAX_YEARS_AHEAD} años vista"
             )
@@ -49,43 +45,44 @@ class NoteManager:
     # Métodos públicos (los que usarán los endpoints)
     # ------------------------------------------------------------------
     @staticmethod
-    def is_expired(note: NoteModel) -> bool:
-        """Una nota está caducada si su fecha de vencimiento ya ha pasado."""
-        return note.deadline < datetime.now()
+    def is_expired(task: TaskModel) -> bool:
+        """Una tarea está caducada si su fecha de vencimiento es anterior a hoy."""
+        return task.deadline < date.today()
 
-    def create_note(self, title: str, content: str, deadline: datetime) -> NoteModel:
-        note = NoteModel(
-            title=self._clean_text(title),
-            content=self._clean_text(content),
+    def create_task(self, titulo: str, contenido: str, deadline: date) -> TaskModel:
+        task = TaskModel(
+            titulo=self._clean_text(titulo),
+            contenido=self._clean_text(contenido),
             deadline=self._validate_deadline(deadline),
         )
-        self._db.add(note)
+        self._db.add(task)
         self._db.commit()
-        self._db.refresh(note)  # recarga la nota para tener el id que ha puesto SQLite
-        return note
+        self._db.refresh(task)  # recarga la tarea para tener el id que ha puesto SQLite
+        return task
 
-    def get_note(self, note_id: int) -> NoteModel:
-        note = self._db.get(NoteModel, note_id)
-        if note is None:
-            raise NoteNotFoundError(note_id)
-        return note
+    def get_task(self, task_id: int) -> TaskModel:
+        task = self._db.get(TaskModel, task_id)
+        if task is None:
+            raise TaskNotFoundError(task_id)
+        return task
 
-    def complete_note(self, note_id: int) -> NoteModel:
-        note = self.get_note(note_id)  # si no existe, ya lanza NoteNotFoundError
-        if not note.completed:
-            note.completed = True
+    def complete_task(self, task_id: int) -> TaskModel:
+        task = self.get_task(task_id)  # si no existe, ya lanza TaskNotFoundError
+        if not task.completada:
+            task.completada = True
             self._db.commit()
-            self._db.refresh(note)
-        return note
+            self._db.refresh(task)
+        return task
 
-    def get_expired_notes(self) -> list[NoteModel]:
+    def get_expired_tasks(self) -> list[TaskModel]:
         query = (
-            select(NoteModel)
-            .where(NoteModel.deadline < datetime.now())
-            .order_by(NoteModel.deadline)
+            select(TaskModel)
+            .where(TaskModel.deadline < date.today())
+            .order_by(TaskModel.deadline)
         )
         return list(self._db.scalars(query))
-    def delete_note(self, note_id: int) -> None:
-        note = self.get_note(note_id)  # si no existe, ya lanza NoteNotFoundError (404)
-        self._db.delete(note)
+
+    def delete_task(self, task_id: int) -> None:
+        task = self.get_task(task_id)  # si no existe, ya lanza TaskNotFoundError (404)
+        self._db.delete(task)
         self._db.commit()
