@@ -20,6 +20,8 @@ import requests
 
 # Dirección de la API desplegada en local
 BASE_URL = "http://127.0.0.1:8000"
+# Clave para el endpoint DELETE (la misma que usa la API por defecto)
+API_KEY = "pontia-dev-key"
 
 # Contadores de resultados
 passed = 0
@@ -162,7 +164,31 @@ check(response.json()["completed"] is True, "Al volver a consultarla sigue compl
 
 response = requests.put(f"{BASE_URL}/notes/999999/complete", timeout=5)
 check(response.status_code == 404, "Completar una nota que no existe devuelve 404")
+# ======================================================================
+# 6. DELETE /notes/{id}: borrar (requiere la cabecera X-API-Key)
+# ======================================================================
+print("\n--- 6. DELETE /notes/{id} (autenticación) ---")
 
+response = requests.delete(f"{BASE_URL}/notes/{profanity_id}", timeout=5)
+check(response.status_code == 401, "Borrar sin API key devuelve 401")
+
+response = requests.delete(
+    f"{BASE_URL}/notes/{profanity_id}", headers={"X-API-Key": "clave-falsa"}, timeout=5
+)
+check(response.status_code == 401, "Borrar con una API key incorrecta devuelve 401")
+
+response = requests.delete(
+    f"{BASE_URL}/notes/{profanity_id}", headers={"X-API-Key": API_KEY}, timeout=5
+)
+check(response.status_code == 204, "Borrar con la API key correcta devuelve 204")
+
+response = requests.get(f"{BASE_URL}/notes/{profanity_id}", timeout=5)
+check(response.status_code == 404, "La nota borrada ya no existe (404)")
+
+response = requests.delete(
+    f"{BASE_URL}/notes/{profanity_id}", headers={"X-API-Key": API_KEY}, timeout=5
+)
+check(response.status_code == 404, "Borrar otra vez la misma nota devuelve 404")
 
 # ======================================================================
 # Resumen

@@ -85,3 +85,7 @@ class NoteManager:
             .order_by(NoteModel.deadline)
         )
         return list(self._db.scalars(query))
+    def delete_note(self, note_id: int) -> None:
+        note = self.get_note(note_id)  # si no existe, ya lanza NoteNotFoundError (404)
+        self._db.delete(note)
+        self._db.commit()

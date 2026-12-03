@@ -1,4 +1,8 @@
-from fastapi import Depends, FastAPI, Request, status
+import os
+import secrets
+
+from fastapi import Depends, FastAPI, HTTPException, Request, Response, Security, status
+from fastapi.security import APIKeyHeader
 from fastapi.exceptions import RequestValidationError  # NUEVO
 from fastapi.responses import JSONResponse  # NUEVO
 from sqlalchemy.orm import Session
@@ -48,7 +52,22 @@ async def handle_validation_error(request: Request, exc: RequestValidationError)
 def get_note_manager(db: Session = Depends(get_db)) -> NoteManager:
     return NoteManager(db)
 
+# ----------------------------------------------------------------------
+# Autenticación por API key (solo para borrar)
+# ----------------------------------------------------------------------
+# La clave se lee de una variable de entorno; si no existe, se usa la de desarrollo
+API_KEY = os.getenv("NOTES_API_KEY", "pontia-dev-key")
+api_key_header = APIKeyHeader(name="X-API-Key", auto_error=False)
 
+
+def require_api_key(api_key: str | None = Security(api_key_header)) -> None:
+    """Comprueba que la petición trae la clave correcta en la cabecera X-API-Key."""
+    # compare_digest compara en tiempo constante (evita ataques por tiempo de respuesta)
+    if api_key is None or not secrets.compare_digest(api_key, API_KEY):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="API key ausente o incorrecta (cabecera X-API-Key)",
+        )
 # ----------------------------------------------------------------------
 # Endpoints
 #
@@ -80,3 +99,12 @@ def get_note(note_id: int, manager: NoteManager = Depends(get_note_manager)):
 def complete_note(note_id: int, manager: NoteManager = Depends(get_note_manager)):
     """PUT: marca la nota como completada. Es idempotente: repetirla no cambia nada."""
     return manager.complete_note(note_id)
+@app.delete(
+    "/notes/{note_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    dependencies=[Depends(require_api_key)],
+)
+def delete_note(note_id: int, manager: NoteManager = Depends(get_note_manager)):
+    """DELETE: borra una nota. Requiere la cabecera X-API-Key. Devuelve 204 sin body."""
+    manager.delete_note(note_id)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
