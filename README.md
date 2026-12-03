@@ -19,7 +19,7 @@ API REST para gestionar una lista de tareas (notas): crear, consultar, marcar co
 │   ├── services.py      # NoteManager: lógica de negocio
 │   ├── filters.py       # filtros de contenido (clase abstracta y clases hijas)
 │   └── exceptions.py    # errores propios de la aplicación
-├── capturas/            # capturas del desarrollo y de la API funcionando
+├── Capturas/            # capturas del desarrollo y de la API funcionando
 ├── test_python.py       # pruebas de la API con requests
 ├── requirements.txt
 └── README.md
@@ -112,7 +112,7 @@ Ejemplo de body para crear una nota:
 
 `test_python.py` hace 31 comprobaciones con `requests` contra la API en localhost: creación de notas, consulta, notas caducadas, marcar como completada, borrado con autenticación y casos de error (400, 401 y 404).
 
-![Resultado de las pruebas](capturas/23-test-python-final.png)
+![Resultado de las pruebas](Capturas/23-test-python-final.png)
 
 ## Capturas
 
@@ -120,32 +120,32 @@ Ejemplo de body para crear una nota:
 
 | Prueba | Captura |
 |---|---|
-| Servidor arrancado en localhost | ![](capturas/02-servidor-arrancado.png) |
-| Primer endpoint (`GET /`) | ![](capturas/03-primer-endpoint.png) |
-| Documentación Swagger | ![](capturas/04-swagger.png) |
-| `POST /notes` → 201 | ![](capturas/12-post-201.png) |
-| `GET /notes/{id}` → 200 | ![](capturas/13-get-nota.png) |
-| `PUT /notes/{id}/complete` → 200 | ![](capturas/14-put-complete.png) |
-| `GET /notes/expired` → 200 | ![](capturas/15-get-expired.png) |
-| Nota inexistente → 404 | ![](capturas/16-error-404.png) |
-| Título vacío → 400 | ![](capturas/17-error-400-validacion.png) |
-| Fecha con formato incorrecto → 400 | ![](capturas/18-error-400-formato.png) |
-| Fecha anterior al año 2000 → 400 | ![](capturas/19-error-400-fecha.png) |
-| `DELETE` sin API key → 401 | ![](capturas/21-delete-401.png) |
-| `DELETE` con API key → 204 | ![](capturas/22-delete-204.png) |
-| Script de pruebas (antes del DELETE) | ![](capturas/20-test-python.png) |
-| Script de pruebas final: 31 correctas | ![](capturas/23-test-python-final.png) |
+| Servidor arrancado en localhost | ![](Capturas/02-servidor-arrancado.png) |
+| Primer endpoint (`GET /`) | ![](Capturas/03-primer-endpoint.png) |
+| Documentación Swagger | ![](Capturas/04-swagger.png) |
+| `POST /notes` → 201 | ![](Capturas/12-post-201.png) |
+| `GET /notes/{id}` → 200 | ![](Capturas/13-get-nota.png) |
+| `PUT /notes/{id}/complete` → 200 | ![](Capturas/14-put-complete.png) |
+| `GET /notes/expired` → 200 | ![](Capturas/15-get-expired.png) |
+| Nota inexistente → 404 | ![](Capturas/16-error-404.png) |
+| Título vacío → 400 | ![](Capturas/17-error-400-validacion.png) |
+| Fecha con formato incorrecto → 400 | ![](Capturas/18-error-400-formato.png) |
+| Fecha anterior al año 2000 → 400 | ![](Capturas/19-error-400-fecha.png) |
+| `DELETE` sin API key → 401 | ![](Capturas/21-delete-401.png) |
+| `DELETE` con API key → 204 | ![](Capturas/22-delete-204.png) |
+| Script de pruebas (antes del DELETE) | ![](Capturas/20-test-python.png) |
+| Script de pruebas final: 31 correctas | ![](Capturas/23-test-python-final.png) |
 
 ### Proceso de desarrollo
 
 | Paso | Captura |
 |---|---|
-| Entorno: Python, entorno virtual y librerías | ![](capturas/00-preparacion-python.png) |
-| `.gitignore` | ![](capturas/01-gitignore.png) |
-| `database.py`: conexión a SQLite | ![](capturas/05-database-py.png) |
-| `models.py`: tabla de notas | ![](capturas/06-models-py.png) |
-| `schemas.py`: modelos Pydantic | ![](capturas/07-schemas-py.png) |
-| `exceptions.py`: errores propios | ![](capturas/08-exceptions-py.png) |
-| `filters.py`: clase abstracta y filtros | ![](capturas/09-filters-py.png) |
-| `services.py`: `NoteManager` | ![](capturas/10-services-py.png) |
-| `main.py`: endpoints y manejo de errores | ![](capturas/11-main-py.png) |
+| Entorno: Python, entorno virtual y librerías | ![](Capturas/00-preparacion-python.png) |
+| `.gitignore` | ![](Capturas/01-gitignore.png) |
+| `database.py`: conexión a SQLite | ![](Capturas/05-database-py.png) |
+| `models.py`: tabla de notas | ![](Capturas/06-models-py.png) |
+| `schemas.py`: modelos Pydantic | ![](Capturas/07-schemas-py.png) |
+| `exceptions.py`: errores propios | ![](Capturas/08-exceptions-py.png) |
+| `filters.py`: clase abstracta y filtros | ![](Capturas/09-filters-py.png) |
+| `services.py`: `NoteManager` | ![](Capturas/10-services-py.png) |
+| `main.py`: endpoints y manejo de errores | ![](Capturas/11-main-py.png) |
